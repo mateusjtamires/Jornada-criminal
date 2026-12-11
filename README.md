@@ -15,9 +15,15 @@ No Android, use Chrome → Adicionar à tela inicial. No iPhone, use Safari → 
 
 ## Ativação
 
-A interface publicada usa `config.js`. O processo de implantação está em `scripts/activate.sh`, para execução pelo mantenedor em ambiente Cloud com as credenciais apropriadas. Ele aplica a migração, habilita sessões anônimas, instala os segredos, publica a função e gera a configuração pública. A função valida o token no Auth mesmo com a validação JWT legada do gateway desativada. Publique o `config.js` resultante na branch `main`.
+A interface publicada usa `config.js` com a URL e a chave publicável do projeto. Execute `scripts/activate.sh` em um ambiente Cloud com Node 24+ para registrar a migração, habilitar sessões anônimas, instalar o segredo do catálogo e publicar a função Edge. A função valida cada token no Supabase Auth. A implantação usa a API administrativa e dispensa acesso direto ao banco.
 
-Variáveis necessárias no ambiente de implantação: `SUPABASE_PROJECT_REF`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `GEMINI_API_KEY` e `JORNADA_CASE_KEY`. As duas primeiras podem ser públicas. As demais pertencem ao ambiente de implantação ou ao gerenciador de segredos.
+Forneça `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN` e `JORNADA_CASE_KEY` pelo ambiente de execução. Guarde as duas credenciais privadas no gerenciador de segredos. Use um token administrativo temporário para a implantação e revogue-o após a verificação. O script também aceita `GEMINI_API_KEY` quando ela já estiver disponível.
+
+### Gemini
+
+1. No [Google AI Studio](https://aistudio.google.com/api-keys), crie uma chave em um projeto sem faturamento habilitado e confira se a sua região e o modelo têm cota gratuita.
+2. Em **Edge Functions → Secrets**, no projeto Supabase, salve o valor como `GEMINI_API_KEY`. Guarde a chave apenas no gerenciador de segredos.
+3. Abra uma investigação e envie uma pergunta a um suspeito. Se o modelo padrão `gemini-2.5-flash-lite` não estiver disponível no seu projeto gratuito, configure `GEMINI_MODEL` com um modelo gratuito compatível. O limite diário do aplicativo é de 50 chamadas por padrão e pode ser ajustado com `JORNADA_AI_DAILY_LIMIT`.
 
 Antes de abrir o jogo a terceiros, configure limites de Auth e CAPTCHA conforme o volume de acesso previsto. Para uma campanha privada, compartilhe o convite apenas com a outra pessoa. Limpar os dados do navegador apaga a identidade que permite retomar a sala naquele aparelho.
 

@@ -17,6 +17,9 @@ async function getSession() {
       body: JSON.stringify(refresh ? { refresh_token: current.refresh_token } : {}),
     });
     const session = await response.json();
+    if (session.error_code === "anonymous_provider_disabled") {
+      throw new Error("O projeto está conectado. A entrada anônima ainda precisa ser ativada no Supabase.");
+    }
     if (!response.ok || !session.access_token) throw new Error(refresh
       ? "Não foi possível renovar a sessão deste aparelho."
       : "Não foi possível criar uma sessão. Verifique a conexão e a configuração do Supabase.");
@@ -36,6 +39,9 @@ export async function api(action, id, value, caseId) {
     signal: AbortSignal.timeout ? AbortSignal.timeout(30_000) : undefined,
   });
   const result = await response.json();
+  if (response.status === 404 && result.code === "NOT_FOUND") {
+    throw new Error("A função de jogo ainda precisa ser publicada no Supabase.");
+  }
   if (!response.ok) throw new Error(result.error || "O servidor está indisponível.");
   return result;
 }
