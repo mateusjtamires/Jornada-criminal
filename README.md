@@ -29,6 +29,6 @@ Antes de abrir o jogo a terceiros, configure limites de Auth e CAPTCHA conforme 
 
 ## Testes
 
-Execute `node --test tests/*.test.mjs` com Node 24+. A suíte de integração inclui simulação do Supabase e do Gemini quando `JORNADA_CASE_KEY` está disponível. Os testes de regras da campanha executam sem a chave. Após a implantação, `node scripts/smoke.mjs` verifica o projeto real e cria uma sala de teste. A opção `--gemini` também envia uma pergunta e verifica o histórico. A suíte de navegador em `tests/browser.mjs` usa Playwright e Chromium para simular dois aparelhos, a conexão e a síntese de voz.
+Execute `node --test tests/*.test.mjs` com Node 24+. A suíte de integração inclui simulação do Supabase e do Gemini quando `JORNADA_CASE_KEY` está disponível. Os testes de regras da campanha executam sem a chave. Após a implantação, `node scripts/smoke.mjs` verifica o projeto real e cria uma sala de teste. A opção `--gemini` também envia uma pergunta e verifica o histórico. A opção `--full` percorre os cinco casos nos modos presencial e remoto. A suíte de navegador em `tests/browser.mjs` usa Playwright e Chromium para simular dois aparelhos, a conexão e a síntese de voz.
 
 Para acrescentar casos, preserve IDs estáveis, mantenha pelo menos quatro suspeitos e acrescente os novos casos ao fim do catálogo. O progresso, a pontuação máxima e os bloqueios são calculados pelo tamanho do catálogo.
