@@ -23,7 +23,7 @@ Forneça `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN` e `JORNADA_CASE_KEY` pe
 
 1. No [Google AI Studio](https://aistudio.google.com/api-keys), crie uma chave em um projeto sem faturamento habilitado e confira se a sua região e o modelo têm cota gratuita.
 2. Em **Edge Functions → Secrets**, no projeto Supabase, salve o valor como `GEMINI_API_KEY`. Guarde a chave apenas no gerenciador de segredos.
-3. Abra uma investigação e envie uma pergunta a um suspeito. Se o modelo padrão `gemini-2.5-flash-lite` não estiver disponível no seu projeto gratuito, configure `GEMINI_MODEL` com um modelo gratuito compatível. O limite diário do aplicativo é de 50 chamadas por padrão e pode ser ajustado com `JORNADA_AI_DAILY_LIMIT`.
+3. Abra uma investigação e envie uma pergunta a um suspeito. Se o modelo padrão `gemini-3.1-flash-lite` não estiver disponível no seu projeto gratuito, configure `GEMINI_MODEL` com um modelo gratuito compatível. O limite diário do aplicativo é de 50 chamadas por padrão e pode ser ajustado com `JORNADA_AI_DAILY_LIMIT`.
 
 Antes de abrir o jogo a terceiros, configure limites de Auth e CAPTCHA conforme o volume de acesso previsto. Para uma campanha privada, compartilhe o convite apenas com a outra pessoa. Limpar os dados do navegador apaga a identidade que permite retomar a sala naquele aparelho.
 

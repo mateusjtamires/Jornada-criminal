@@ -61,7 +61,7 @@ async function interrogate(item: any, suspect: string[], previous: any[], questi
   });
   if (!budget.ok) throw new Error("Banco de dados indisponível.");
   if (!await budget.json()) throw new Error("A cota de IA foi atingida. Tente novamente mais tarde.");
-  const model = env("GEMINI_MODEL") || "gemini-2.5-flash-lite";
+  const model = env("GEMINI_MODEL") || "gemini-3.1-flash-lite";
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method: "POST",
     headers: { "x-goog-api-key": aiKey, "Content-Type": "application/json" },
@@ -74,11 +74,20 @@ async function interrogate(item: any, suspect: string[], previous: any[], questi
         JSON.stringify({ caso: item.brief, evidencias: item.evidence, ficha: suspect }),
       ].join("\n") }] },
       contents: [{ role: "user", parts: [{ text: JSON.stringify({ historico: previous, pergunta: question }) }] }],
-      generationConfig: { temperature: 0.25, maxOutputTokens: 220, thinkingConfig: { thinkingBudget: 0 } },
+      generationConfig: { temperature: 0.25, maxOutputTokens: 512 },
     }),
   });
   if (response.status === 429) throw new Error("A cota de IA foi atingida. Tente novamente mais tarde.");
-  if (!response.ok) throw new Error("O serviço de interrogatório está indisponível.");
+  if (!response.ok) {
+    const provider = await response.json().catch(() => null);
+    const reason = provider?.error?.details?.find((item: {reason?: string}) => item.reason)?.reason;
+    if (response.status === 401 || response.status === 403 || /^API_KEY_/.test(reason ?? "")) {
+      throw new Error("O Gemini recusou a credencial ou o acesso ao modelo. Verifique a chave e as permissões do projeto no Google AI Studio.");
+    }
+    if (response.status === 404) throw new Error("O modelo configurado de Gemini está indisponível para este projeto.");
+    if (response.status === 400) throw new Error("O Gemini recusou os parâmetros do interrogatório.");
+    throw new Error("O serviço de interrogatório está indisponível.");
+  }
   const answer = (await response.json()).candidates?.[0]?.content?.parts?.filter((part: any) => !part.thought).map((part: any) => part.text).join("").trim();
   if (!answer) throw new Error("O suspeito não respondeu. Tente reformular a pergunta.");
   return answer.slice(0, 1400);
@@ -145,7 +154,7 @@ Deno.serve(async request => {
     return reply(snapshot(updated, cases, user));
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const known = /^(Banco|O servidor|A chave|A cota|O serviço|O suspeito|Escolha|Convite|Caso|Conclua|Ação|Esse|A outra|O caderno|Escreva|Limite|Aguarde)/.test(message);
+    const known = /^(Banco|O servidor|A chave|A cota|O Gemini|O modelo|O serviço|O suspeito|Escolha|Convite|Caso|Conclua|Ação|Esse|A outra|O caderno|Escreva|Limite|Aguarde)/.test(message);
     return reply({ error: known ? message : "Não foi possível completar a operação. Tente novamente." }, 400);
   }
 });
