@@ -11,6 +11,7 @@ create table public.jornada_rooms (
 );
 alter table public.jornada_rooms enable row level security;
 revoke all on public.jornada_rooms from anon, authenticated;
+grant select, insert, update on public.jornada_rooms to service_role;
 
 create table public.jornada_signals (
   id uuid primary key references public.jornada_rooms(id) on delete cascade,
