@@ -1,1 +1,102 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111820"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>T&M Jornada Criminal</title><style>*{box-sizing:border-box}body{margin:auto;max-width:850px;background:#111820;color:#eee;font:16px system-ui;padding:16px}h1,h2,h3{color:#e4c28b}section{background:#202a34;padding:16px;border-radius:12px;margin:12px 0}button,input,select,textarea{font:inherit;padding:12px;border-radius:8px;border:1px solid #59636d;background:#111820;color:white;max-width:100%}button{background:#e4c28b;color:#111820;font-weight:bold;cursor:pointer;margin:4px}button:disabled{opacity:.4}input,textarea,select{width:100%}progress{width:100%;accent-color:#e4c28b}small{color:#b9c4ce}p{white-space:pre-wrap}details{margin:10px 0}#log{max-height:55vh;overflow:auto}.msg{border-bottom:1px solid #52606a;padding:8px 0}</style><h1>T&M · Jornada Criminal</h1><small>Duas mentes. Uma investigação. Uma verdade.</small><section><div id="stats"></div><progress id="bar" max="100" value="0"></progress><div id="cases"></div></section><section><details><summary>Conexão e sala compartilhada</summary><p>Modo local: progresso neste navegador. Para IA e jogo remoto, configure o servidor incluído no pacote.</p><input id="url" placeholder="URL HTTPS do servidor (ou vazio se mesma origem)"><input id="room" placeholder="Código secreto da sala (mín. 16 caracteres)"><button id="connect">Conectar / sincronizar</button><button id="local">Modo local</button></details><div id="status">Modo local · IA indisponível sem servidor</div></section><section><h2 id="title"></h2><p id="brief"></p><h3>Evidências</h3><div id="evidence"></div></section><section><h2>Interrogatório</h2><select id="suspect"></select><p id="profile"></p><div id="log"></div><textarea id="question" placeholder="Escreva sua própria pergunta"></textarea><button id="ask">Interrogar</button><button id="stop">Parar áudio / mostrar legenda</button><p id="notice" role="status"></p></section><section><h2>Caderno compartilhado</h2><textarea id="notes"></textarea><button id="save">Salvar notas</button><h2>Acusação</h2><select id="accused"></select><button id="accuse">Confirmar acusação</button><p id="result"></p></section><script src="cases.js"></script><script src="app.js"></script></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101010">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>T&amp;M — Jornada Criminal</title>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icon-192.png" alt="" width="54" height="54"><div><p>T&amp;M</p><h1>Jornada Criminal</h1></div></div>
+    <button id="install" class="secondary" type="button">Instalar</button>
+  </header>
+  <main>
+    <aside>
+      <section>
+        <h2>Desempenho</h2>
+        <p id="stats">0 / 500 pontos</p>
+        <progress id="bar" value="0" max="500" aria-label="Pontuação geral"></progress>
+        <p id="rank"></p>
+      </section>
+      <section>
+        <h2>Arquivos da investigação</h2>
+        <ol id="cases"></ol>
+      </section>
+    </aside>
+    <div>
+      <section id="lobby">
+        <h2>Começar investigação</h2>
+        <p>Joguem juntos no mesmo aparelho ou usem uma sala privada para dois aparelhos.</p>
+        <label for="player">Quem está criando a partida?</label>
+        <select id="player"><option>Mateus</option><option>Tamires</option></select>
+        <div class="actions"><button id="resume" hidden>Retomar investigação</button><button id="local">Jogar no mesmo aparelho</button><button id="remote" class="secondary">Criar sala privada</button></div>
+        <form id="join-form">
+          <label for="invite">Código de convite</label>
+          <div class="inline"><input id="invite" maxlength="40" required autocomplete="off" spellcheck="false"><button class="secondary">Entrar</button></div>
+        </form>
+      </section>
+      <section id="connection" hidden>
+        <h2>Sala de investigação</h2>
+        <p id="room-status"></p>
+        <div class="actions"><button id="share" class="secondary" hidden>Copiar link de convite</button><button id="leave" class="secondary">Voltar ao início</button></div>
+        <p id="invite-link"></p>
+      </section>
+      <p id="notice" class="notice" role="status"></p>
+      <div id="investigation" hidden>
+        <section>
+          <p id="crime" class="label"></p>
+          <h2 id="title"></h2>
+          <p id="brief"></p>
+          <h3>Evidências</h3>
+          <div id="evidence"></div>
+        </section>
+        <section>
+          <h2>Interrogatório</h2>
+          <label for="suspect">Suspeito</label><select id="suspect"></select>
+          <p id="profile"></p>
+          <div id="log" class="log"></div>
+          <form id="ask-form">
+            <label for="question">Sua pergunta</label>
+            <textarea id="question" maxlength="600" rows="2" required></textarea>
+            <div class="actions"><button id="ask">Interrogar</button><button id="stop" type="button" class="secondary" disabled>Parar áudio e mostrar transcrição</button></div>
+          </form>
+        </section>
+        <section>
+          <h2>Caderno compartilhado</h2>
+          <label for="notes">Anotações do caso</label>
+          <textarea id="notes" rows="4" maxlength="6000"></textarea>
+          <div class="actions"><button id="save" class="secondary">Salvar agora</button><button id="reload-notes" class="secondary" hidden>Carregar versão da sala</button></div>
+          <p id="notes-status" role="status"></p>
+        </section>
+        <section id="chat-panel" hidden>
+          <h2>Chat privado</h2>
+          <div id="chat" class="log" role="log"></div>
+          <form id="chat-form"><label for="message">Mensagem</label><div class="inline"><input id="message" maxlength="600" required><button>Enviar</button></div></form>
+        </section>
+        <section>
+          <h2>Acusação</h2>
+          <p id="attempts"></p>
+          <div id="accusation" class="actions">
+            <label for="accused">Suspeito a acusar</label><select id="accused"></select><button id="accuse">Acusar</button><button id="withdraw" class="secondary" hidden>Cancelar proposta</button>
+          </div>
+          <p id="result" role="status"></p>
+          <button id="next" hidden>Próximo caso</button>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="install-help">
+    <h2>Instalar Jornada Criminal</h2>
+    <p>No Android, abra no Chrome e use o menu ⋮ → Adicionar à tela inicial. No iPhone, use o Safari → Compartilhar → Adicionar à Tela de Início. No computador, procure a opção de instalar na barra de endereço ou no menu do navegador.</p>
+    <form method="dialog"><button>Fechar</button></form>
+  </dialog>
+</body>
+</html>

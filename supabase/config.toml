@@ -1,0 +1,7 @@
+project_id = "jornada-criminal"
+
+[functions.jornada]
+verify_jwt = false
+
+[auth]
+enable_anonymous_sign_ins = true
